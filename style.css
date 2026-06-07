@@ -34,6 +34,78 @@ body {
 button { font: inherit; }
 h1, h2, h3, p { margin: 0; }
 
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  padding: 24px;
+  place-items: center;
+  background:
+    linear-gradient(rgba(255, 248, 222, 0.84), rgba(255, 248, 222, 0.9)),
+    var(--shop-background, none),
+    #d9e5c9;
+  background-size: cover;
+}
+
+.start-screen.hidden {
+  display: none;
+}
+
+.start-card {
+  width: min(520px, 100%);
+  padding: 34px 32px 30px;
+  border: 4px solid #9f6840;
+  border-radius: 8px;
+  background: #fff9ec;
+  box-shadow: 0 20px 42px rgba(76, 50, 28, 0.24);
+  text-align: center;
+}
+
+.start-logo {
+  display: block;
+  font-size: 64px;
+}
+
+.start-kicker {
+  margin-top: 8px;
+  color: #8a6944;
+  font-size: 14px;
+}
+
+.start-card h1 {
+  margin-top: 6px;
+  color: var(--green-dark);
+  font-size: 46px;
+  text-shadow: none;
+}
+
+.start-copy {
+  width: min(360px, 100%);
+  margin: 12px auto 0;
+  color: #6f6153;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.start-button {
+  min-width: 180px;
+  min-height: 52px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--green);
+  box-shadow: 0 5px 0 var(--green-dark);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.start-button:hover {
+  background: #6baa7b;
+  transform: translateY(-2px);
+}
+
 .shop-shell {
   width: min(1320px, 100%);
   min-height: 100vh;
@@ -79,25 +151,44 @@ h1 { color: #fffdf2; font-size: 25px; text-shadow: 0 2px 0 rgba(96, 46, 35, 0.3)
 .stat-pill b { color: #7a5b22; font-size: 17px; }
 .stat-pill small { color: #8a7651; font-size: 11px; }
 
-.notebook-button {
+.counter-menu {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-self: end;
+}
+
+.counter-menu-button {
   display: flex;
-  min-width: 108px;
-  height: 38px;
-  gap: 5px;
-  padding: 0 10px;
   align-items: center;
   justify-content: center;
-  border: 2px solid #8f5a35;
-  border-radius: 20px;
+  flex-direction: column;
+  width: 92px;
+  height: 104px;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 3px solid #8f5a35;
+  border-radius: 12px;
   color: #76522d;
-  background: #fff4c6;
-  box-shadow: inset 0 -3px 0 #e5c875;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    #fff4c6;
+  box-shadow: inset 0 -6px 0 #e5c875, 0 4px 0 rgba(118, 75, 42, 0.22);
   cursor: pointer;
 }
 
-.notebook-button b { color: #7a5b22; font-size: 17px; }
-.notebook-button small { color: #8a7651; font-size: 11px; }
-.notebook-button:hover { background: #fff9da; }
+.shop-button {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    #eaf6d8;
+  box-shadow: inset 0 -6px 0 #c6dc89, 0 4px 0 rgba(118, 75, 42, 0.22);
+}
+
+.counter-menu-button span { font-size: 34px; line-height: 1; }
+.counter-menu-button b { color: #7a5b22; font-size: 18px; line-height: 1; }
+.counter-menu-button small { color: #8a7651; font-size: 12px; }
+.counter-menu-button:hover { background: #fff9da; }
+.shop-button:hover { background: #f3fbdf; }
 
 .restaurant-stage {
   position: relative;
@@ -115,7 +206,7 @@ h1 { color: #fffdf2; font-size: 25px; text-shadow: 0 2px 0 rgba(96, 46, 35, 0.3)
 .customer-panel {
   position: relative;
   min-height: 210px;
-  padding: 16px 20px 0 236px;
+  padding: 16px 20px 0 388px;
   background:
     linear-gradient(180deg, rgba(157, 189, 151, 0.5), rgba(255, 248, 222, 0.2)),
     repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 70px, transparent 70px 140px);
@@ -262,10 +353,43 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
 }
 .selection-count b { color: var(--green-dark); font-size: 18px; }
 
+.ingredient-pager {
+  position: relative;
+  padding: 0 34px;
+}
+
 .ingredient-grid {
   display: grid;
   grid-template-columns: repeat(13, minmax(78px, 1fr));
   gap: 8px;
+  min-height: 104px;
+}
+
+.ingredient-page-button {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: grid;
+  width: 26px;
+  height: 58px;
+  place-items: center;
+  border: 2px solid #8f5a35;
+  border-radius: 14px;
+  color: #fff8d9;
+  background: #8f5a35;
+  box-shadow: 0 3px 0 rgba(95, 52, 28, 0.28);
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.ingredient-page-prev { left: 0; }
+.ingredient-page-next { right: 0; }
+
+.ingredient-page-button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .ingredient-card {
@@ -439,24 +563,6 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
   background:
     linear-gradient(rgba(255,255,255,0.18), rgba(255,255,255,0.18)),
     repeating-linear-gradient(90deg, #f6d5a7 0, #f6d5a7 44px, #efc68f 45px, #efc68f 88px);
-}
-
-.tool-strip {
-  display: grid;
-  gap: 14px;
-  justify-items: center;
-}
-
-.tool-strip span {
-  display: grid;
-  width: 72px;
-  height: 72px;
-  place-items: center;
-  border: 3px solid #b88961;
-  border-radius: 12px;
-  background: #fff4d9;
-  font-size: 34px;
-  box-shadow: inset 0 -5px 0 #ead1a9;
 }
 
 .plate-scene {
@@ -678,15 +784,15 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
 .juicer-body {
   position: relative;
   width: 116px;
-  height: 150px;
+  height: 172px;
 }
 
 .juicer-body::before {
   position: absolute;
   left: 28px;
-  top: 22px;
+  top: 10px;
   width: 58px;
-  height: 78px;
+  height: 104px;
   border: 5px solid #596461;
   border-radius: 12px 12px 18px 18px;
   background:
@@ -699,7 +805,7 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
 .juicer-body::after {
   position: absolute;
   left: 20px;
-  bottom: 13px;
+  bottom: 10px;
   width: 76px;
   height: 44px;
   border: 5px solid #596461;
@@ -732,7 +838,7 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
 .juice-stream {
   position: absolute;
   left: 54px;
-  top: 76px;
+  top: 94px;
   width: 10px;
   height: 0;
   border-radius: 8px;
@@ -1093,64 +1199,65 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
   top: 12px;
   left: 12px;
   z-index: 5;
-  width: 300px;
-  padding: 10px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+  width: 360px;
+  padding: 8px 8px 8px;
   border: 3px solid #9f6840;
   border-radius: 8px;
   background: rgba(255, 249, 236, 0.97);
   box-shadow: var(--shadow);
 }
 
-.nutrition-panel.is-collapsed .nutrition-grid {
-  display: none;
-}
-
-.nutrition-toggle {
-  min-width: 48px;
-  height: 26px;
-  margin-left: auto;
-  padding: 0 9px;
-  border: 2px solid #c99c5f;
-  border-radius: 14px;
-  color: #76522d;
-  background: #fff1c9;
-  box-shadow: inset 0 -3px 0 #ead1a9;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.nutrition-toggle:hover {
-  background: #fff7dc;
+.nutrition-title {
+  min-width: 0;
 }
 
 .panel-heading {
   display: flex;
+  min-height: 100%;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 4px;
+  border: 2px solid #ead4a8;
+  border-radius: 7px;
+  background: #fff2d1;
 }
 .panel-heading span {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   place-items: center;
   border-radius: 50%;
   color: #fff;
   background: var(--green);
-  font-size: 10px;
+  font-size: 9px;
 }
-.nutrition-title h2 { color: var(--green-dark); text-shadow: none; }
+.nutrition-title h2 {
+  color: var(--green-dark);
+  text-shadow: none;
+  writing-mode: vertical-rl;
+  font-size: 14px;
+  line-height: 1;
+}
 .nutrition-title p { margin-top: 4px; color: var(--muted); font-size: 11px; }
 .nutrition-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 0;
 }
 
 .nutrition-item {
-  min-height: 32px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  min-height: 30px;
   gap: 7px;
-  padding: 3px 7px;
+  padding: 4px 7px;
   border: 2px solid #ead4a8;
   border-radius: 7px;
   background: #f8f7e8;
@@ -1160,9 +1267,53 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
 .nutrition-icon.has-image img { display: block; }
 .nutrition-icon.has-image span { display: none; }
 .nutrition-icon span { font-size: 18px; }
-.nutrition-item small { color: var(--muted); font-size: 10px; }
-.nutrition-item p { margin-top: 1px; font-size: 11px; }
+.nutrition-content { min-width: 0; }
+.nutrition-item small {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.1;
+}
+.nutrition-item small em {
+  color: #9a7651;
+  font-style: normal;
+  white-space: nowrap;
+}
+.nutrition-item p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 1px;
+  font-size: 11px;
+}
 .nutrition-item b { color: var(--green-dark); font-size: 16px; }
+.nutrition-item strong {
+  color: #8c5c35;
+  font-size: 11px;
+}
+.nutrition-bar {
+  display: block;
+  height: 7px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9d8b0;
+  box-shadow: inset 0 1px 2px rgba(95, 70, 44, 0.18);
+}
+.nutrition-bar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6fb56c, #a9d66d);
+  transition: width 0.25s ease, background 0.2s ease;
+}
+.nutrition-bar i.is-over {
+  background: linear-gradient(90deg, #e4a946, #df735e);
+}
 
 .toast {
   position: fixed;
@@ -1419,11 +1570,145 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
   font-size: 13px;
 }
 
+.shop-card {
+  width: min(720px, 100%);
+  max-height: min(720px, 88vh);
+  padding: 18px;
+  border: 4px solid #9f6840;
+  border-radius: 8px;
+  background: #fff9ec;
+  box-shadow: 0 18px 36px rgba(39, 59, 51, 0.23);
+}
+
+.shop-head {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed #d5b17a;
+}
+
+.shop-head span {
+  color: #8a6944;
+  font-size: 12px;
+}
+
+.shop-head h2 {
+  margin-top: 2px;
+  color: var(--green-dark);
+  text-shadow: none;
+}
+
+.shop-wallet {
+  display: flex;
+  min-width: 88px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid #d6a34e;
+  border-radius: 18px;
+  background: #fff7d9;
+  box-shadow: inset 0 -3px 0 #ead08f;
+}
+
+.shop-wallet b {
+  color: #7a5b22;
+  font-size: 16px;
+}
+
+.shop-list {
+  display: grid;
+  max-height: calc(88vh - 130px);
+  gap: 10px;
+  margin-top: 14px;
+  overflow: auto;
+}
+
+.shop-item {
+  display: grid;
+  grid-template-columns: 1fr 170px 96px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid #e4c999;
+  border-radius: 8px;
+  background: #fffdf6;
+}
+
+.shop-item.is-unlocked {
+  background: #edf6e4;
+}
+
+.shop-food {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.shop-food > span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid #d7b985;
+  border-radius: 12px;
+  background: #fff4d9;
+  font-size: 28px;
+}
+
+.shop-food h3 {
+  color: #704a2b;
+  font-size: 17px;
+}
+
+.shop-food small {
+  display: block;
+  margin-top: 3px;
+  color: #6f6153;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.shop-nutrients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.shop-nutrients span {
+  padding: 3px 6px;
+  border-radius: 12px;
+  color: #61724f;
+  background: #f2f7e5;
+  font-size: 11px;
+}
+
+.shop-buy {
+  min-height: 36px;
+  border: 2px solid #8f5a35;
+  border-radius: 18px;
+  color: #fffdf2;
+  background: var(--green);
+  box-shadow: inset 0 -3px 0 var(--green-dark);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.shop-buy:disabled {
+  color: #8a7651;
+  background: #eadfc6;
+  box-shadow: inset 0 -3px 0 #d1c1a4;
+  cursor: default;
+}
+
 @media (max-width: 1100px) {
-  .ingredient-grid { grid-template-columns: repeat(8, minmax(74px, 1fr)); }
   .shop-backdrop { grid-template-columns: minmax(440px, 1fr); }
   .counter-panel { grid-template-columns: 90px minmax(300px, 1fr) 160px; }
-  .tool-strip span { width: 58px; height: 58px; font-size: 28px; }
+  .counter-menu-button { width: 78px; height: 92px; }
+  .counter-menu-button span { font-size: 30px; }
   .plate-scene { grid-template-columns: 185px 128px 136px minmax(250px, 1fr); }
   .pot-station { width: 210px; }
   .pot-body { width: 190px; height: 158px; }
@@ -1444,8 +1729,8 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
     transform: scale(0.88);
     transform-origin: center bottom;
   }
-  .customer-panel { padding-left: 190px; }
-  .nutrition-panel { width: 174px; }
+  .customer-panel { padding-left: 342px; }
+  .nutrition-panel { width: 320px; }
   .nutrition-item { padding: 4px 6px; }
 }
 
@@ -1453,8 +1738,8 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
   .shop-shell { padding: 8px; }
   .topbar { align-items: flex-start; flex-direction: column; }
   .day-stats { width: 100%; }
-  .stat-pill, .notebook-button { flex: 1; min-width: 0; justify-content: center; padding: 0 5px; }
-  .stat-pill small, .notebook-button small { display: none; }
+  .stat-pill { flex: 1; min-width: 0; justify-content: center; padding: 0 5px; }
+  .stat-pill small { display: none; }
   .customer-panel { padding: 10px 10px 0; }
   .nutrition-panel {
     position: relative;
@@ -1482,18 +1767,30 @@ h2 { color: #fff9df; font-size: 18px; text-shadow: 0 2px 0 rgba(93, 49, 30, 0.28
   .ingredients-panel { padding: 22px 10px 10px; }
   .counter-label { align-items: flex-start; flex-direction: column; }
   .selection-count { width: 100%; }
-  .ingredient-grid { grid-template-columns: repeat(3, 1fr); }
   .counter-panel {
     display: block;
     min-height: 0;
     padding: 12px 10px 16px;
   }
-  .tool-strip {
-    display: flex;
+  .counter-menu {
     margin-bottom: 10px;
-    justify-content: center;
   }
-  .tool-strip span { width: 48px; height: 48px; font-size: 24px; }
+  .counter-menu-button {
+    width: min(220px, 100%);
+    height: 58px;
+    flex-direction: row;
+  }
+  .counter-menu-button span { font-size: 26px; }
+  .shop-item {
+    grid-template-columns: 1fr;
+  }
+  .shop-head {
+    grid-template-columns: 1fr auto;
+  }
+  .shop-wallet {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
   .plate-scene { min-height: 260px; }
   .plate-scene {
     grid-template-columns: 1fr;

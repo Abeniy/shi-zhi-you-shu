@@ -7,6 +7,16 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <section id="start-screen" class="start-screen" aria-label="开始游戏">
+      <div class="start-card">
+        <span class="start-logo">🥗</span>
+        <p class="start-kicker">轻食店试营业</p>
+        <h1>食之有数</h1>
+        <p class="start-copy">观察顾客需求，处理食材，搭配一份营养刚好的轻食。</p>
+        <button id="start-button" class="start-button" type="button">开始游戏</button>
+      </div>
+    </section>
+
     <div class="shop-shell">
       <header class="topbar">
         <div class="brand">
@@ -20,7 +30,6 @@
           <div class="stat-pill"><span>🪙</span><b id="coin-count">0</b><small>金币</small></div>
           <div class="stat-pill"><span>🧾</span><b id="served-count">0</b><small>已服务</small></div>
           <div class="stat-pill"><span>🔥</span><b id="streak-count">0</b><small>连续高分</small></div>
-          <button id="notebook-button" class="notebook-button" type="button"><span>📒</span><b id="notebook-count">0</b><small>笔记本</small></button>
         </div>
       </header>
 
@@ -28,9 +37,8 @@
         <section class="nutrition-panel game-panel" aria-label="营养监测表">
           <div class="nutrition-title">
             <div class="panel-heading">
-              <span>04</span>
+              <span aria-hidden="true">📊</span>
               <h2>营养监测表</h2>
-              <button id="nutrition-toggle" class="nutrition-toggle" type="button" aria-expanded="true" aria-controls="nutrition-grid">收起</button>
             </div>
             <!-- <p>实时统计</p> -->
           </div>
@@ -72,14 +80,25 @@
             </div>
             <p class="selection-count"><b id="plate-count">0</b> / 4 份食材</p>
           </div>
-          <div id="ingredient-grid" class="ingredient-grid"></div>
+          <div class="ingredient-pager">
+            <button id="ingredient-prev" class="ingredient-page-button ingredient-page-prev" type="button" aria-label="上一页食材">‹</button>
+            <div id="ingredient-grid" class="ingredient-grid"></div>
+            <button id="ingredient-next" class="ingredient-page-button ingredient-page-next" type="button" aria-label="下一页食材">›</button>
+          </div>
         </section>
 
         <section class="counter-panel" aria-label="制作台">
-          <div class="tool-strip" aria-hidden="true">
-            <span>🥢</span>
-            <span>🫙</span>
-            <span>🥄</span>
+          <div class="counter-menu">
+            <button id="notebook-button" class="counter-menu-button notebook-button" type="button">
+              <span>📒</span>
+              <b id="notebook-count">0</b>
+              <small>笔记本</small>
+            </button>
+            <button id="shop-button" class="counter-menu-button shop-button" type="button">
+              <span>🛒</span>
+              <b id="shop-unlock-count">0/4</b>
+              <small>商店</small>
+            </button>
           </div>
           <div class="plate-scene">
             <div id="pot-station" class="pot-station" aria-live="polite">
@@ -159,6 +178,20 @@
           <button id="notebook-close" class="notebook-close" type="button" aria-label="关闭笔记本">×</button>
         </div>
         <div id="notebook-list" class="notebook-list"></div>
+      </div>
+    </div>
+
+    <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="shop-card">
+        <div class="shop-head">
+          <div>
+            <span>轻食进货单</span>
+            <h2 id="shop-title">食材商店</h2>
+          </div>
+          <div class="shop-wallet"><span>🪙</span><b id="shop-coin-count">0</b></div>
+          <button id="shop-close" class="notebook-close" type="button" aria-label="关闭商店">×</button>
+        </div>
+        <div id="shop-list" class="shop-list"></div>
       </div>
     </div>
 

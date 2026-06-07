@@ -52,7 +52,11 @@ const ASSETS = {
     broccoli: "assets/food/broccoli.png",
     carrot: "assets/food/carrot.png",
     avocado: "assets/food/avocado.png",
-    nuts: "assets/food/nuts.png"
+    nuts: "assets/food/nuts.png",
+    cucumber: "assets/food/cucumber.png",
+    quinoa: "assets/food/quinoa.png",
+    salmon: "assets/food/salmon.png",
+    greek_yogurt: "assets/food/greek_yogurt.png"
   }
 };
 
@@ -64,23 +68,94 @@ const NUTRIENTS = [
   { key: "fiber", label: "膳食纤维", unit: "g", emoji: "🥬" }
 ];
 
+// 营养监测表的每日参考值。
+// 这里先使用 FDA Nutrition Facts 标签的成人/4岁以上 Daily Value，便于做课堂展示。
+// 后续如果要改成中国居民膳食参考摄入量，只需要替换 value，不需要改游戏逻辑。
+const DAILY_REFERENCE_VALUES = {
+  calories: { value: 2000, unit: "kcal", source: "FDA Daily Value" },
+  protein: { value: 50, unit: "g", source: "FDA Daily Value" },
+  fat: { value: 78, unit: "g", source: "FDA Daily Value" },
+  carbs: { value: 275, unit: "g", source: "FDA Daily Value" },
+  fiber: { value: 28, unit: "g", source: "FDA Daily Value" }
+};
+
 // 每一项营养值均按一份食材计算。同一种食材可以重复加入多份。
 // process 表示该食材需要先进入设备处理，完成后才会进入餐盘。
 // station 不写时默认使用煎锅；"juicer" 使用榨汁机；"cutting" 使用切菜板。
 const INGREDIENTS = [
-  { id: "brown_rice", name: "糙米", emoji: "🍚", category: "主食", calories: 123, protein: 2.7, fat: 1.0, carbs: 25.6, fiber: 1.8, process: { label: "蒸糙米", seconds: 3, animation: "steam" } },
-  { id: "sweet_potato", name: "红薯", emoji: "🍠", category: "主食", calories: 90, protein: 2.0, fat: 0.2, carbs: 20.7, fiber: 3.3, process: { label: "烤红薯", seconds: 3, animation: "roast" } },
-  { id: "corn", name: "玉米", emoji: "🌽", category: "主食", calories: 96, protein: 3.4, fat: 1.5, carbs: 21, fiber: 2.4, process: { label: "煮玉米", seconds: 2, animation: "boil" } },
-  { id: "chicken_breast", name: "鸡胸肉", emoji: "🍗", category: "蛋白", calories: 165, protein: 31, fat: 3.6, carbs: 0, fiber: 0, process: { label: "煎鸡胸肉", seconds: 4, animation: "stir" } },
-  { id: "egg", name: "鸡蛋", emoji: "🥚", category: "蛋白", calories: 155, protein: 12.6, fat: 10.6, carbs: 1.1, fiber: 0, process: { label: "煮鸡蛋", seconds: 2, animation: "boil" } },
-  { id: "shrimp", name: "虾仁", emoji: "🍤", category: "蛋白", calories: 99, protein: 24, fat: 0.3, carbs: 0.2, fiber: 0, process: { label: "汆虾仁", seconds: 3, animation: "blanch" } },
-  { id: "tofu", name: "豆腐", emoji: "⬜", category: "蛋白", calories: 76, protein: 8.1, fat: 4.8, carbs: 1.9, fiber: 0.3, process: { label: "煎豆腐", seconds: 3, animation: "stir" } },
-  { id: "lettuce", name: "生菜", emoji: "🥬", category: "蔬菜", calories: 15, protein: 1.4, fat: 0.2, carbs: 2.9, fiber: 1.3, process: { label: "切生菜", seconds: 2, station: "cutting", animation: "chop" } },
-  { id: "tomato", name: "番茄", emoji: "🍅", category: "蔬菜", calories: 18, protein: 0.9, fat: 0.2, carbs: 3.9, fiber: 1.2, process: { label: "切番茄", seconds: 2, station: "cutting", animation: "chop" } },
-  { id: "broccoli", name: "西兰花", emoji: "🥦", category: "蔬菜", calories: 34, protein: 2.8, fat: 0.4, carbs: 6.6, fiber: 2.6, process: { label: "焯西兰花", seconds: 2, animation: "blanch" } },
-  { id: "carrot", name: "胡萝卜", emoji: "🥕", plateName: "胡萝卜汁", plateEmoji: "🍹", category: "蔬菜", calories: 41, protein: 0.9, fat: 0.2, carbs: 9.6, fiber: 2.8, process: { label: "榨胡萝卜汁", seconds: 3, station: "juicer", animation: "juice" } },
-  { id: "avocado", name: "牛油果", emoji: "🥑", category: "配料", calories: 160, protein: 2, fat: 14.7, carbs: 8.5, fiber: 6.7, process: { label: "切牛油果", seconds: 2, station: "cutting", animation: "chop" } },
+  { id: "brown_rice", name: "糙米", emoji: "🍚", category: "主食", calories: 123, protein: 2.7, fat: 1.0, carbs: 25.6, fiber: 1.8, process: { label: "蒸糙米", seconds: 1.5, animation: "steam" } },
+  { id: "sweet_potato", name: "红薯", emoji: "🍠", category: "主食", calories: 90, protein: 2.0, fat: 0.2, carbs: 20.7, fiber: 3.3, process: { label: "烤红薯", seconds: 1.5, animation: "roast" } },
+  { id: "corn", name: "玉米", emoji: "🌽", category: "主食", calories: 96, protein: 3.4, fat: 1.5, carbs: 21, fiber: 2.4, process: { label: "煮玉米", seconds: 1, animation: "boil" } },
+  { id: "chicken_breast", name: "鸡胸肉", emoji: "🍗", category: "蛋白", calories: 165, protein: 31, fat: 3.6, carbs: 0, fiber: 0, process: { label: "煎鸡胸肉", seconds: 2, animation: "stir" } },
+  { id: "egg", name: "鸡蛋", emoji: "🥚", category: "蛋白", calories: 155, protein: 12.6, fat: 10.6, carbs: 1.1, fiber: 0, process: { label: "煮鸡蛋", seconds: 1, animation: "boil" } },
+  { id: "shrimp", name: "虾仁", emoji: "🍤", category: "蛋白", calories: 99, protein: 24, fat: 0.3, carbs: 0.2, fiber: 0, process: { label: "汆虾仁", seconds: 1.5, animation: "blanch" } },
+  { id: "tofu", name: "豆腐", emoji: "⬜", category: "蛋白", calories: 76, protein: 8.1, fat: 4.8, carbs: 1.9, fiber: 0.3, process: { label: "煎豆腐", seconds: 1.5, animation: "stir" } },
+  { id: "lettuce", name: "生菜", emoji: "🥬", category: "蔬菜", calories: 15, protein: 1.4, fat: 0.2, carbs: 2.9, fiber: 1.3, process: { label: "切生菜", seconds: 1, station: "cutting", animation: "chop" } },
+  { id: "tomato", name: "番茄", emoji: "🍅", category: "蔬菜", calories: 18, protein: 0.9, fat: 0.2, carbs: 3.9, fiber: 1.2, process: { label: "切番茄", seconds: 1, station: "cutting", animation: "chop" } },
+  { id: "broccoli", name: "西兰花", emoji: "🥦", category: "蔬菜", calories: 34, protein: 2.8, fat: 0.4, carbs: 6.6, fiber: 2.6, process: { label: "焯西兰花", seconds: 1, animation: "blanch" } },
+  { id: "carrot", name: "胡萝卜", emoji: "🥕", plateName: "胡萝卜汁", plateEmoji: "🍹", category: "蔬菜", calories: 41, protein: 0.9, fat: 0.2, carbs: 9.6, fiber: 2.8, process: { label: "榨胡萝卜汁", seconds: 1.5, station: "juicer", animation: "juice" } },
+  { id: "avocado", name: "牛油果", emoji: "🥑", category: "配料", calories: 160, protein: 2, fat: 14.7, carbs: 8.5, fiber: 6.7, process: { label: "切牛油果", seconds: 1, station: "cutting", animation: "chop" } },
   { id: "nuts", name: "坚果", emoji: "🥜", category: "配料", calories: 579, protein: 21.2, fat: 49.9, carbs: 21.6, fiber: 12.5 }
+];
+
+// 商店食材：初始不会出现在食材栏，玩家用金币购买后才会解锁。
+// 结构与 INGREDIENTS 保持一致，因此解锁后可直接参与加工、营养统计和评分。
+const SHOP_INGREDIENTS = [
+  {
+    id: "cucumber",
+    name: "黄瓜",
+    emoji: "🥒",
+    category: "蔬菜",
+    price: 42,
+    shopNote: "低热量、清爽补水，适合轻卡和高纤维需求。",
+    calories: 16,
+    protein: 0.7,
+    fat: 0.1,
+    carbs: 3.6,
+    fiber: 0.5,
+    process: { label: "切黄瓜", seconds: 1, station: "cutting", animation: "chop" }
+  },
+  {
+    id: "quinoa",
+    name: "藜麦",
+    emoji: "🌾",
+    category: "主食",
+    price: 68,
+    shopNote: "主食升级款，能提供碳水、蛋白质和膳食纤维。",
+    calories: 120,
+    protein: 4.4,
+    fat: 1.9,
+    carbs: 21.3,
+    fiber: 2.8,
+    process: { label: "煮藜麦", seconds: 1.5, animation: "boil" }
+  },
+  {
+    id: "salmon",
+    name: "三文鱼",
+    emoji: "🐟",
+    category: "蛋白",
+    price: 96,
+    shopNote: "优质蛋白和脂肪来源，适合高蛋白但要注意总脂肪。",
+    calories: 208,
+    protein: 20,
+    fat: 13,
+    carbs: 0,
+    fiber: 0,
+    process: { label: "煎三文鱼", seconds: 2, animation: "stir" }
+  },
+  {
+    id: "greek_yogurt",
+    name: "希腊酸奶",
+    emoji: "🥛",
+    category: "蛋白",
+    price: 58,
+    shopNote: "无需加工的蛋白补充，适合低油脂配餐。",
+    calories: 97,
+    protein: 10,
+    fat: 0.4,
+    carbs: 3.6,
+    fiber: 0
+  }
 ];
 
 /*

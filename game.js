@@ -14,9 +14,13 @@ const state = {
   processingId: null,
   processingTimer: null,
   submitted: false,
+  hasStarted: false,
+  ingredientPage: 0,
+  unlockedIngredientIds: [],
   notebookRecords: []
 };
 
+const INGREDIENTS_PER_PAGE = 13;
 const els = {};
 
 document.addEventListener("DOMContentLoaded", initGame);
@@ -27,7 +31,12 @@ function initGame() {
   renderIngredientCards();
   renderNutritionGrid();
   bindEvents();
-  startRound();
+  renderCustomer();
+  updatePlate();
+  updateIngredientCards();
+  updateNutrition();
+  updatePatience();
+  updateShopCounters();
 }
 
 function applyConfiguredAssets() {
@@ -37,11 +46,12 @@ function applyConfiguredAssets() {
 
 function cacheElements() {
   [
-    "coin-count", "served-count", "streak-count", "notebook-button", "notebook-count",
+    "start-screen", "start-button", "coin-count", "served-count", "streak-count", "notebook-button", "notebook-count",
+    "shop-button", "shop-unlock-count", "shop-modal", "shop-close", "shop-list", "shop-coin-count",
     "customer-image", "customer-placeholder",
     "customer-name", "customer-role", "customer-dialogue", "customer-hint", "patience-text",
-    "patience-bar", "plate-count", "plate", "empty-plate", "ingredient-grid", "nutrition-grid",
-    "nutrition-toggle",
+    "patience-bar", "plate-count", "plate", "empty-plate", "ingredient-grid",
+    "ingredient-prev", "ingredient-next", "nutrition-grid",
     "pot-station", "pot-emoji", "pan-animation", "pot-title", "pot-status", "pot-progress-bar",
     "juicer-station", "juice-animation", "juicer-title", "juicer-status", "juicer-progress-bar",
     "cutting-station", "cutting-animation", "cutting-title", "cutting-status", "cutting-progress-bar",
@@ -54,19 +64,23 @@ function cacheElements() {
 }
 
 function bindEvents() {
+  els["start-button"].addEventListener("click", startGame);
   els["clear-button"].addEventListener("click", clearPlate);
   els["submit-button"].addEventListener("click", submitMeal);
   els["next-button"].addEventListener("click", nextCustomer);
-  els["nutrition-toggle"].addEventListener("click", toggleNutritionPanel);
   els["notebook-button"].addEventListener("click", openNotebook);
   els["notebook-close"].addEventListener("click", closeNotebook);
+  els["shop-button"].addEventListener("click", openShop);
+  els["shop-close"].addEventListener("click", closeShop);
+  els["ingredient-prev"].addEventListener("click", () => changeIngredientPage(-1));
+  els["ingredient-next"].addEventListener("click", () => changeIngredientPage(1));
 }
 
-function toggleNutritionPanel() {
-  const panel = els["nutrition-grid"].closest(".nutrition-panel");
-  const isCollapsed = panel.classList.toggle("is-collapsed");
-  els["nutrition-toggle"].textContent = isCollapsed ? "展开" : "收起";
-  els["nutrition-toggle"].setAttribute("aria-expanded", String(!isCollapsed));
+function startGame() {
+  if (state.hasStarted) return;
+  state.hasStarted = true;
+  els["start-screen"].classList.add("hidden");
+  startRound();
 }
 
 function startRound() {
@@ -102,8 +116,14 @@ function renderCustomer() {
 }
 
 function renderIngredientCards() {
+  const availableIngredients = getAvailableIngredients();
+  const totalPages = getIngredientPageCount();
+  state.ingredientPage = Math.min(state.ingredientPage, totalPages - 1);
+  const pageStart = state.ingredientPage * INGREDIENTS_PER_PAGE;
+  const pageIngredients = availableIngredients.slice(pageStart, pageStart + INGREDIENTS_PER_PAGE);
+
   els["ingredient-grid"].innerHTML = "";
-  INGREDIENTS.forEach((ingredient) => {
+  pageIngredients.forEach((ingredient) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "ingredient-card";
@@ -130,6 +150,24 @@ function renderIngredientCards() {
     card.addEventListener("click", () => toggleIngredient(ingredient.id));
     els["ingredient-grid"].appendChild(card);
   });
+  updateIngredientPager();
+}
+
+function getIngredientPageCount() {
+  return Math.max(1, Math.ceil(getAvailableIngredients().length / INGREDIENTS_PER_PAGE));
+}
+
+function changeIngredientPage(direction) {
+  const totalPages = getIngredientPageCount();
+  state.ingredientPage = Math.min(Math.max(state.ingredientPage + direction, 0), totalPages - 1);
+  renderIngredientCards();
+  updateIngredientCards();
+}
+
+function updateIngredientPager() {
+  const totalPages = getIngredientPageCount();
+  els["ingredient-prev"].disabled = state.ingredientPage === 0;
+  els["ingredient-next"].disabled = state.ingredientPage >= totalPages - 1;
 }
 
 function renderNutritionGrid() {
@@ -139,9 +177,18 @@ function renderNutritionGrid() {
         <img src="${ASSETS.icons[nutrient.key] || ""}" alt="">
         <span>${nutrient.emoji}</span>
       </div>
-      <div>
-        <small>${nutrient.label}</small>
-        <p><b id="nutrition-${nutrient.key}">0</b> ${nutrient.unit}</p>
+      <div class="nutrition-content">
+        <small>
+          <span>${nutrient.label}</span>
+          <em>${getDailyReferenceText(nutrient.key)}</em>
+        </small>
+        <p>
+          <span><b id="nutrition-${nutrient.key}">0</b> ${nutrient.unit}</span>
+          <strong id="nutrition-${nutrient.key}-percent">0%</strong>
+        </p>
+        <span class="nutrition-bar" aria-hidden="true">
+          <i id="nutrition-${nutrient.key}-bar"></i>
+        </span>
       </div>
     </article>
   `).join("");
@@ -153,6 +200,11 @@ function renderNutritionGrid() {
       image.parentElement.classList.remove("has-image");
     });
   });
+}
+
+function getDailyReferenceText(key) {
+  const reference = DAILY_REFERENCE_VALUES[key];
+  return reference ? `每日 ${reference.value}${reference.unit}` : "未设置";
 }
 
 function toggleIngredient(id) {
@@ -199,7 +251,7 @@ function updatePlate() {
   els["empty-plate"].hidden = state.selectedIds.length > 0;
 
   state.selectedIds.forEach((id, index) => {
-    const ingredient = INGREDIENTS.find((item) => item.id === id);
+    const ingredient = getIngredient(id);
     const food = document.createElement("button");
     food.type = "button";
     food.className = `plate-food plate-position-${index + 1}`;
@@ -233,8 +285,19 @@ function getTotals() {
 function updateNutrition() {
   const totals = getTotals();
   NUTRIENTS.forEach(({ key }) => {
-    const value = key === "calories" ? Math.round(totals[key]) : totals[key].toFixed(1);
+    const rawValue = totals[key];
+    const value = key === "calories" ? Math.round(rawValue) : rawValue.toFixed(1);
+    const reference = DAILY_REFERENCE_VALUES[key];
+    const percent = reference ? Math.round((rawValue / reference.value) * 100) : 0;
+    const bar = document.getElementById(`nutrition-${key}-bar`);
+
     document.getElementById(`nutrition-${key}`).textContent = value;
+    document.getElementById(`nutrition-${key}-percent`).textContent = `${percent}%`;
+
+    if (bar) {
+      bar.style.width = `${Math.min(percent, 100)}%`;
+      bar.classList.toggle("is-over", percent > 100);
+    }
   });
 }
 
@@ -248,7 +311,22 @@ function clearPlate() {
 }
 
 function getIngredient(id) {
-  return INGREDIENTS.find((item) => item.id === id);
+  return getAllIngredients().find((item) => item.id === id);
+}
+
+function getAllIngredients() {
+  return [...INGREDIENTS, ...SHOP_INGREDIENTS];
+}
+
+function getAvailableIngredients() {
+  return [
+    ...INGREDIENTS,
+    ...SHOP_INGREDIENTS.filter((ingredient) => state.unlockedIngredientIds.includes(ingredient.id))
+  ];
+}
+
+function isShopIngredientUnlocked(id) {
+  return state.unlockedIngredientIds.includes(id);
 }
 
 function getSelectedCount(id) {
@@ -418,7 +496,7 @@ function calculateScore(customer, totals) {
 
   // 特殊饮食偏好会独立扣分，例如素食顾客不希望餐盘中出现肉类或鸡蛋。
   const restrictedCount = state.selectedIds.filter((id) => {
-    const ingredient = INGREDIENTS.find((item) => item.id === id);
+    const ingredient = getIngredient(id);
     const disallowedCategory = customer.allowedCategories && !customer.allowedCategories.includes(ingredient.category);
     return disallowedCategory || (customer.restrictedIds || []).includes(id);
   }).length;
@@ -596,6 +674,77 @@ function updateTopbar() {
   els["coin-count"].textContent = state.coins;
   els["served-count"].textContent = state.served;
   els["streak-count"].textContent = state.streak;
+  updateShopCounters();
+}
+
+function openShop() {
+  renderShop();
+  els["shop-modal"].classList.remove("hidden");
+}
+
+function closeShop() {
+  els["shop-modal"].classList.add("hidden");
+}
+
+function updateShopCounters() {
+  els["shop-unlock-count"].textContent = `${state.unlockedIngredientIds.length}/${SHOP_INGREDIENTS.length}`;
+  els["shop-coin-count"].textContent = state.coins;
+}
+
+function renderShop() {
+  updateShopCounters();
+  els["shop-list"].innerHTML = SHOP_INGREDIENTS.map((ingredient) => {
+    const unlocked = isShopIngredientUnlocked(ingredient.id);
+    const affordable = state.coins >= ingredient.price;
+    const buttonText = unlocked ? "已解锁" : `${ingredient.price} 金币`;
+    return `
+      <article class="shop-item ${unlocked ? "is-unlocked" : ""}">
+        <div class="shop-food">
+          <span>${ingredient.emoji}</span>
+          <div>
+            <h3>${ingredient.name}</h3>
+            <small>${ingredient.category} · ${ingredient.shopNote}</small>
+          </div>
+        </div>
+        <div class="shop-nutrients">
+          <span>${Math.round(ingredient.calories)} kcal</span>
+          <span>蛋白 ${ingredient.protein}g</span>
+          <span>脂肪 ${ingredient.fat}g</span>
+          <span>碳水 ${ingredient.carbs}g</span>
+          <span>纤维 ${ingredient.fiber}g</span>
+        </div>
+        <button
+          class="shop-buy"
+          type="button"
+          data-id="${ingredient.id}"
+          ${unlocked || !affordable ? "disabled" : ""}
+        >${buttonText}</button>
+      </article>
+    `;
+  }).join("");
+
+  els["shop-list"].querySelectorAll(".shop-buy").forEach((button) => {
+    button.addEventListener("click", () => buyShopIngredient(button.dataset.id));
+  });
+}
+
+function buyShopIngredient(id) {
+  const ingredient = SHOP_INGREDIENTS.find((item) => item.id === id);
+  if (!ingredient || isShopIngredientUnlocked(id)) return;
+  if (state.coins < ingredient.price) {
+    showToast("金币不够，先多服务几位顾客吧");
+    renderShop();
+    return;
+  }
+
+  state.coins -= ingredient.price;
+  state.unlockedIngredientIds.push(id);
+  state.ingredientPage = getIngredientPageCount() - 1;
+  renderIngredientCards();
+  updateIngredientCards();
+  updateTopbar();
+  renderShop();
+  showToast(`${ingredient.name}已解锁，可以在备餐台使用了`);
 }
 
 function startPatienceTimer() {
