@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>食之有数 - 轻食店</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shop-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">🥗</span>
+          <div>
+            <h1>食之有数</h1>
+            <p>轻食店 · 今日试营业</p>
+          </div>
+        </div>
+        <div class="day-stats" aria-label="今日经营数据">
+          <div class="stat-pill"><span>🪙</span><b id="coin-count">0</b><small>金币</small></div>
+          <div class="stat-pill"><span>🧾</span><b id="served-count">0</b><small>已服务</small></div>
+          <div class="stat-pill"><span>🔥</span><b id="streak-count">0</b><small>连续高分</small></div>
+          <button id="notebook-button" class="notebook-button" type="button"><span>📒</span><b id="notebook-count">0</b><small>笔记本</small></button>
+        </div>
+      </header>
+
+      <main class="restaurant-stage">
+        <section class="nutrition-panel game-panel" aria-label="营养监测表">
+          <div class="nutrition-title">
+            <div class="panel-heading">
+              <span>04</span>
+              <h2>营养监测表</h2>
+              <button id="nutrition-toggle" class="nutrition-toggle" type="button" aria-expanded="true" aria-controls="nutrition-grid">收起</button>
+            </div>
+            <!-- <p>实时统计</p> -->
+          </div>
+          <div id="nutrition-grid" class="nutrition-grid"></div>
+        </section>
+
+        <section class="customer-panel" aria-label="顾客区域">
+          <div class="shop-backdrop">
+            <div class="customer-window">
+              <div class="customer-portrait image-frame">
+                <img id="customer-image" alt="" />
+                <span id="customer-placeholder" class="image-placeholder">🙂</span>
+              </div>
+              <div class="order-board">
+                <div class="customer-name-row">
+                  <h3 id="customer-name">顾客</h3>
+                  <span id="customer-role">附近居民</span>
+                </div>
+                <blockquote id="customer-dialogue">“今天想吃点清爽的。”</blockquote>
+                <div class="patience-wrap">
+                  <div class="meter-label"><span>耐心值</span><b id="patience-text">100%</b></div>
+                  <div class="meter-track"><i id="patience-bar"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="goal-note">
+            <b>今日目标提示</b>
+            <p id="customer-hint">注意营养均衡，搭配一份适合顾客的轻食。</p>
+          </div>
+        </section>
+
+        <section class="ingredients-panel" aria-label="食材栏">
+          <div class="counter-label">
+            <div>
+              <h2>轻食备餐台</h2>
+              <p class="ingredients-subtitle">点击食材加入餐盘，再次点击可移除</p>
+            </div>
+            <p class="selection-count"><b id="plate-count">0</b> / 4 份食材</p>
+          </div>
+          <div id="ingredient-grid" class="ingredient-grid"></div>
+        </section>
+
+        <section class="counter-panel" aria-label="制作台">
+          <div class="tool-strip" aria-hidden="true">
+            <span>🥢</span>
+            <span>🫙</span>
+            <span>🥄</span>
+          </div>
+          <div class="plate-scene">
+            <div id="pot-station" class="pot-station" aria-live="polite">
+              <div class="pot-body">
+                <span id="pot-emoji">🍲</span>
+                <div id="pan-animation" class="pan-animation" aria-hidden="true"></div>
+                <i class="steam steam-1"></i>
+                <i class="steam steam-2"></i>
+                <i class="steam steam-3"></i>
+              </div>
+              <div class="pot-info">
+                <b id="pot-title">加工锅</b>
+                <small id="pot-status">可处理熟制食材</small>
+                <span class="pot-progress"><i id="pot-progress-bar"></i></span>
+              </div>
+            </div>
+            <div id="juicer-station" class="juicer-station" aria-live="polite">
+              <div class="juicer-body">
+                <div id="juice-animation" class="juice-animation" aria-hidden="true"></div>
+              </div>
+              <div class="juicer-info">
+                <b id="juicer-title">榨汁机</b>
+                <small id="juicer-status">可处理蔬果类食材</small>
+                <span class="juicer-progress"><i id="juicer-progress-bar"></i></span>
+              </div>
+            </div>
+            <div id="cutting-station" class="cutting-station" aria-live="polite">
+              <div class="cutting-body">
+                <div id="cutting-animation" class="cutting-animation" aria-hidden="true"></div>
+              </div>
+              <div class="cutting-info">
+                <b id="cutting-title">切菜板</b>
+                <small id="cutting-status">可处理冷食食材</small>
+                <span class="cutting-progress"><i id="cutting-progress-bar"></i></span>
+              </div>
+            </div>
+            <div id="plate" class="plate" aria-live="polite">
+              <div id="empty-plate" class="empty-plate">
+                <strong>等待配餐</strong>
+                <small>从上方挑选食材</small>
+              </div>
+            </div>
+          </div>
+          <div class="counter-actions">
+            <button id="clear-button" class="button button-secondary" type="button">清空餐盘</button>
+            <button id="submit-button" class="button button-primary" type="button">提交配餐</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card">
+        <div class="receipt-pin">本单反馈</div>
+        <div id="result-grade" class="result-grade">A</div>
+        <h2 id="result-title">配餐完成</h2>
+        <p id="result-comment" class="result-comment"></p>
+        <div class="reward-line"><span>本单奖励</span><b id="result-coins">+0 🪙</b></div>
+        <div class="science-note">
+          <strong>💡 营养小贴士</strong>
+          <p id="result-science"></p>
+        </div>
+        <div id="result-details" class="result-details"></div>
+        <button id="next-button" class="button button-primary button-wide" type="button">下一位顾客</button>
+      </div>
+    </div>
+
+    <div id="notebook-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
+      <div class="notebook-card">
+        <div class="notebook-head">
+          <div>
+            <span>服务笔记</span>
+            <h2 id="notebook-title">顾客图鉴</h2>
+          </div>
+          <button id="notebook-close" class="notebook-close" type="button" aria-label="关闭笔记本">×</button>
+        </div>
+        <div id="notebook-list" class="notebook-list"></div>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
